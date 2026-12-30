@@ -21,6 +21,7 @@ const SLOTS: [u32; 30] = [
 const XKB_OFFSET: u32 = 8;
 
 pub const KEY_LEFTSHIFT: u32 = 42;
+pub const KEY_RIGHTSHIFT: u32 = 54;
 const KEY_ENTER: u32 = 28;
 const KEY_TAB: u32 = 15;
 const KEY_SPACE: u32 = 57;

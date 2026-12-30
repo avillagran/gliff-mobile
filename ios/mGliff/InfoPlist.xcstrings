@@ -1,0 +1,16 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSLocalNetworkUsageDescription": {
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mGliff se conecta a tus computadores en esta red."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

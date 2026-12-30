@@ -180,7 +180,10 @@ pub trait SessionListener: Send + Sync {
     /// The video that follows has this shape. Comes again when it changes.
     fn on_stream(&self, info: StreamInfo);
     fn on_video(&self, packet: VideoPacket);
-    fn on_cursor(&self, image: CursorImage);
+    /// The pointer's shape changed. `None` is one that has no picture, to be
+    /// shown as an ordinary arrow.
+    fn on_cursor(&self, image: Option<CursorImage>);
+    /// Something at the computer moved the pointer on an extra screen.
     fn on_cursor_moved(&self, x: f64, y: f64, visible: bool);
     /// Text was copied on the computer.
     fn on_clipboard_text(&self, text: String);
@@ -293,4 +296,26 @@ impl GliffSession {
 #[uniffi::export]
 pub fn hid_key_code(usage: u32) -> Option<u32> {
     keymap::hid_to_evdev(usage)
+}
+
+/// A key of a US keyboard, and whether Shift is held with it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Record)]
+pub struct UsKey {
+    pub keycode: u32,
+    pub shift: bool,
+}
+
+/// The key a US keyboard types `text` with, if that is a single key. The
+/// computer reads key codes as a US keyboard's, so a hardware key that means
+/// something else has to be sent as text.
+#[uniffi::export]
+pub fn us_key(text: String) -> Option<UsKey> {
+    let mut chars = text.chars();
+    let (Some(c), None) = (chars.next(), chars.next()) else {
+        return None;
+    };
+    keymap::us_stroke(c).map(|s| UsKey {
+        keycode: s.keycode,
+        shift: s.shift,
+    })
 }

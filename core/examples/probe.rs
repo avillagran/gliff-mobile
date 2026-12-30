@@ -32,8 +32,8 @@ impl SessionListener for Print {
         }
         let _ = self.acks.lock().unwrap().send(p.frame_id);
     }
-    fn on_cursor(&self, image: CursorImage) {
-        println!("cursor {}x{}", image.width, image.height);
+    fn on_cursor(&self, image: Option<CursorImage>) {
+        println!("cursor {:?}", image.map(|i| (i.width, i.height)));
     }
     fn on_cursor_moved(&self, _: f64, _: f64, _: bool) {}
     fn on_clipboard_text(&self, text: String) {

@@ -16,7 +16,7 @@ use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::sync::mpsc::{unbounded_channel, UnboundedReceiver, UnboundedSender};
 
 use crate::h264::length_prefixed;
-use crate::keymap::{TextKeys, KEY_LEFTSHIFT};
+use crate::keymap::{TextKeys, KEY_LEFTSHIFT, KEY_RIGHTSHIFT};
 use crate::ssh::{gliff_answers, Machine, Remote, GLIFF_PORT, SSH_PORT};
 use crate::{
     ConnectOptions, CursorImage, EndReason, SessionListener, SessionMode, StreamInfo, StreamStats,
@@ -189,6 +189,13 @@ async fn converse(
     }
 }
 
+/// Hyprland sends some pointers fully transparent, or all one colour
+/// (gliff's `hardware-quirks.md`).
+fn has_visible_shape(bgra: &[u8]) -> bool {
+    let (pixels, _) = bgra.as_chunks::<4>();
+    pixels.iter().any(|p| p[3] != 0) && pixels.iter().any(|p| *p != pixels[0])
+}
+
 /// Text the other side asked for, on its way.
 struct Outgoing {
     text: Bytes,
@@ -209,7 +216,11 @@ struct Session {
     length_prefixed: bool,
     greeted: bool,
     headless: bool,
+    /// Pixels of the video per unit of the computer's coordinates.
+    scale: f64,
     keys: TextKeys,
+    /// The Shift keys the app holds down.
+    shifts: Vec<u32>,
     /// What this side offers, and the serial it went out with.
     offered: Option<(u32, Bytes)>,
     next_serial: u32,
@@ -243,7 +254,9 @@ impl Session {
             length_prefixed: options.length_prefixed,
             greeted: false,
             headless: false,
+            scale: 1.0,
             keys: TextKeys::default(),
+            shifts: Vec::new(),
             offered: None,
             next_serial: 1,
             seen_server: None,
@@ -326,7 +339,19 @@ impl Session {
             let _ = out.send((msg, Bytes::new()));
         };
         match command {
-            Command::Send(msg) => send(msg),
+            Command::Send(msg) => {
+                if let ClientMsg::Key {
+                    keycode: keycode @ (KEY_LEFTSHIFT | KEY_RIGHTSHIFT),
+                    pressed,
+                } = msg
+                {
+                    self.shifts.retain(|&held| held != keycode);
+                    if pressed {
+                        self.shifts.push(keycode);
+                    }
+                }
+                send(msg);
+            }
             Command::Text(text) => {
                 for c in text.chars() {
                     self.type_char(c, &send);
@@ -366,14 +391,19 @@ impl Session {
             });
         }
         let key = |keycode, pressed| send(ClientMsg::Key { keycode, pressed });
-        if stroke.shift {
-            key(KEY_LEFTSHIFT, true);
-        }
+        // The app may hold Shift for a character that is typed without it
+        // here: "/" is Shift and 7 on a Spanish keyboard.
+        let (add, lift): (&[u32], &[u32]) = match (stroke.shift, self.shifts.is_empty()) {
+            (true, true) => (&[KEY_LEFTSHIFT], &[]),
+            (false, false) => (&[], &self.shifts),
+            _ => (&[], &[]),
+        };
+        add.iter().for_each(|&k| key(k, true));
+        lift.iter().for_each(|&k| key(k, false));
         key(stroke.keycode, true);
         key(stroke.keycode, false);
-        if stroke.shift {
-            key(KEY_LEFTSHIFT, false);
-        }
+        add.iter().for_each(|&k| key(k, false));
+        lift.iter().for_each(|&k| key(k, true));
     }
 
     async fn on_message<R: AsyncRead + Unpin>(
@@ -423,10 +453,11 @@ impl Session {
                         "unexpected video: {codec:?} {chroma:?} {width}x{height}"
                     ));
                 }
+                self.scale = f64::from(scale_milli.max(1)) / 1000.0;
                 self.listener.on_stream(StreamInfo {
                     width,
                     height,
-                    scale: f64::from(scale_milli.max(1)) / 1000.0,
+                    scale: self.scale,
                     view_width,
                     view_height,
                     full_color: chroma == ChromaMode::Dual420,
@@ -471,18 +502,26 @@ impl Session {
                     && height <= MAX_CURSOR_SIDE
                     && pixels == argb.len() as u64
                 {
-                    self.listener.on_cursor(CursorImage {
+                    let image = CursorImage {
                         width,
                         height,
                         hot_x,
                         hot_y,
                         bgra: argb.to_vec(),
-                    });
+                    };
+                    self.listener
+                        .on_cursor(has_visible_shape(&image.bgra).then_some(image));
                 }
             }
-            ServerMsg::CursorPos { x, y, visible, .. } => {
-                self.listener.on_cursor_moved(x, y, visible);
+            // Positions are in pixels of the screen itself. The scale the video
+            // came with converts those only while the video has the screen's
+            // own size, which an extra screen's always has. For the rest the
+            // app knows best: it is what moves the pointer.
+            ServerMsg::CursorPos { x, y, visible, .. } if self.headless => {
+                self.listener
+                    .on_cursor_moved(x / self.scale, y / self.scale, visible);
             }
+            ServerMsg::CursorPos { .. } => {}
             ServerMsg::Pong { .. } => {}
             ServerMsg::Error { code, message, .. } => {
                 return Ok(Some(if is_incompatible(code) {
@@ -703,7 +742,7 @@ mod tests {
         fn on_video(&self, packet: VideoPacket) {
             self.video.lock().unwrap().push(packet);
         }
-        fn on_cursor(&self, _: CursorImage) {}
+        fn on_cursor(&self, _: Option<CursorImage>) {}
         fn on_cursor_moved(&self, _: f64, _: f64, _: bool) {}
         fn on_clipboard_text(&self, text: String) {
             self.text.lock().unwrap().push(text);
@@ -893,6 +932,48 @@ mod tests {
             server.wire.write_msg(&error).await.unwrap();
             assert_eq!(server.client.await.unwrap(), Ok(end));
         }
+    }
+
+    #[test]
+    fn only_a_pointer_with_a_shape_is_shown() {
+        let arrow = [[0, 0, 0, 0], [0, 0, 0, 255]].concat();
+        assert!(has_visible_shape(&arrow));
+        for blank in [&[][..], &[0; 8], &[0, 0, 0, 255, 0, 0, 0, 255]] {
+            assert!(!has_visible_shape(blank));
+        }
+    }
+
+    #[tokio::test]
+    async fn a_held_shift_does_not_change_what_is_typed() {
+        let mut server = Server::start(CONTROL, false);
+        server.greet(false).await;
+        let shift = |pressed| ClientMsg::Key {
+            keycode: KEY_RIGHTSHIFT,
+            pressed,
+        };
+        server.commands.send(Command::Send(shift(true))).unwrap();
+        server.commands.send(Command::Text("/?".into())).unwrap();
+        server.commands.send(Command::Send(shift(false))).unwrap();
+        let mut keys = Vec::new();
+        for _ in 0..8 {
+            match server.next().await {
+                ClientMsg::Key { keycode, pressed } => keys.push((keycode, pressed)),
+                other => panic!("{other:?}"),
+            }
+        }
+        assert_eq!(
+            keys,
+            [
+                (KEY_RIGHTSHIFT, true),
+                (KEY_RIGHTSHIFT, false),
+                (53, true),
+                (53, false),
+                (KEY_RIGHTSHIFT, true),
+                (53, true),
+                (53, false),
+                (KEY_RIGHTSHIFT, false),
+            ]
+        );
     }
 
     #[tokio::test]
