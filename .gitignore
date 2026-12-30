@@ -1,0 +1,11 @@
+/target
+/build
+.DS_Store
+xcuserdata/
+*.xcframework
+/ios/Generated
+/android/.gradle
+/android/local.properties
+/android/**/build
+/android/app/src/main/jniLibs
+/android/app/src/main/java/uniffi
