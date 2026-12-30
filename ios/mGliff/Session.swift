@@ -256,7 +256,7 @@ private final class Connection: SessionListener, @unchecked Sendable {
 
     @MainActor
     func close() {
-        gliff?.close()
+        gliff?.disconnect()
     }
 
     private var session: GliffSession? { lock.withLock { gliff } }

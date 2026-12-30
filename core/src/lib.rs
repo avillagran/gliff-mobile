@@ -228,7 +228,7 @@ impl GliffSession {
         Arc::new(Self { commands })
     }
 
-    pub fn close(&self) {
+    pub fn disconnect(&self) {
         let _ = self.commands.send(Command::Close);
     }
 

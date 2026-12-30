@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">mGliff</string>
+    <string name="screen">The computer’s screen</string>
+    <string name="add">Add computer</string>
+    <string name="edit">Edit</string>
+    <string name="edit_title">Edit computer</string>
+    <string name="delete">Delete computer</string>
+    <string name="empty_title">No computers yet</string>
+    <string name="empty_text">Add a computer that has Gliff installed. You can control it from here or use this device as one more screen for it.</string>
+    <string name="control">Control</string>
+    <string name="extra_screen">Extra screen</string>
+    <string name="address">Computer</string>
+    <string name="address_example">user@192.168.1.20</string>
+    <string name="address_help">Your user name on that computer and its address. Add :port only if its SSH server uses another one.</string>
+    <string name="name">Name (optional)</string>
+    <string name="side">As an extra screen, it goes</string>
+    <string name="side_help">Extra screens need Omarchy on the computer.</string>
+    <string name="left">Left</string>
+    <string name="right">Right</string>
+    <string name="above">Above</string>
+    <string name="below">Below</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="back">Back</string>
+    <string name="controls">Controls</string>
+    <string name="hide">Hide</string>
+    <string name="keyboard">Keyboard</string>
+    <string name="send_clipboard">Send clipboard</string>
+    <string name="statistics">Statistics</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="connecting">Connecting to %1$s…</string>
+    <string name="reconnecting">Connection lost. Reconnecting…</string>
+    <string name="new_key_title">Is this your computer?</string>
+    <string name="new_key_text">This is the first time you connect to %1$s from here. Its key is:</string>
+    <string name="new_key_help">Compare it with the key on the computer if you are not on your own network.</string>
+    <string name="trust">Trust and connect</string>
+    <string name="changed_key_title">The key of %1$s has changed</string>
+    <string name="changed_key_text">That happens when the system is reinstalled, or when another computer is answering in its place. Go on only if you know why. The new key is:</string>
+    <string name="trust_new">Trust the new key</string>
+    <string name="sign_in_title">Sign in to %1$s</string>
+    <string name="password_text">Enter your password on that computer. It is used once, to add this device’s key, and it is not saved.</string>
+    <string name="password">Password</string>
+    <string name="sign_in">Sign in</string>
+    <string name="key_only">That computer only accepts keys it knows. Add this line to its ~/.ssh/authorized_keys, or accept this device in Gliff there, and try again.</string>
+    <string name="try_again">Try again</string>
+    <string name="missing_title">Gliff is not installed on %1$s</string>
+    <string name="missing_text">Install Gliff on that computer and try again.</string>
+    <string name="no_extra_title">%1$s cannot add a screen</string>
+    <string name="no_extra_text">Extra screens need Omarchy on the computer. You can still control it.</string>
+    <string name="ended_by_host">The session was ended at the computer</string>
+    <string name="unreachable_title">%1$s does not answer</string>
+    <string name="unreachable_text">Check that it is on and on the same network.</string>
+    <string name="incompatible">The two versions of Gliff do not match</string>
+    <string name="failed">The connection failed</string>
+    <string name="closed">Disconnected</string>
+</resources>

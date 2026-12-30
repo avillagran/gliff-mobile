@@ -110,7 +110,7 @@ fn main() {
             }
         }
         if std::time::Instant::now() >= end {
-            session.close();
+            session.disconnect();
             println!("{:?}", ended.recv_timeout(Duration::from_secs(5)));
             return;
         }

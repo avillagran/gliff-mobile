@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- art/icon.svg, inside the part of an adaptive icon that is always shown. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="1024" android:viewportHeight="1024">
+    <group android:scaleX="0.68" android:scaleY="0.68" android:pivotX="512" android:pivotY="512">
+        <path android:strokeColor="#7F93C9" android:strokeWidth="30"
+            android:pathData="M194,250 h412 a44,44 0 0 1 44,44 v272 a44,44 0 0 1 -44,44 h-412 a44,44 0 0 1 -44,-44 v-272 a44,44 0 0 1 44,-44 z" />
+        <path android:fillColor="#3F7DF5" android:strokeColor="#121C40" android:strokeWidth="28"
+            android:pathData="M416,372 h408 a56,56 0 0 1 56,56 v284 a56,56 0 0 1 -56,56 h-408 a56,56 0 0 1 -56,-56 v-284 a56,56 0 0 1 56,-56 z" />
+        <path android:fillColor="#FFFFFF" android:strokeColor="#FFFFFF" android:strokeWidth="14" android:strokeLineJoin="round"
+            android:pathData="M556,470 L556,676 L606,632 L640,708 L680,690 L647,616 L712,610 Z" />
+    </group>
+</vector>
