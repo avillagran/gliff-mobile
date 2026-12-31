@@ -3,7 +3,8 @@
 Use your computer from an iPad, an iPhone or an Android device, or use the
 device as one more screen of the computer. mGliff is a mobile client for
 [Gliff](https://github.com/omacom/gliff): it logs in over SSH and shows the
-computer's screen as hardware-decoded video.
+computer's screen as hardware-decoded video. It is a separate project from Gliff
+itself.
 
 | | Control a computer | Be an extra screen |
 | --- | --- | --- |
@@ -59,6 +60,14 @@ scripts/build-android-core.sh    # with ANDROID_NDK_HOME, then build android/
 
 Both scripts need the Rust targets they name (`rustup target add …`). Run them
 again after a change under `core/`.
+
+To run the app on your own iPad or iPhone, put your Apple team in
+`ios/Local.xcconfig`, which git ignores, and change the bundle identifier in
+Xcode, since each one belongs to a single team.
+
+```
+DEVELOPMENT_TEAM = ABCDE12345
+```
 
 [docs/testing.md](docs/testing.md) covers testing on devices.
 

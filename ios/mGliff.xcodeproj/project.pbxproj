@@ -11,6 +11,7 @@
 		4D470000000000000000000E = {isa = PBXBuildFile; fileRef = 4D470000000000000000000C; };
 		4D470000000000000000000B = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = mgliff_core.swift; sourceTree = "<group>"; };
 		4D470000000000000000000C = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = MgliffCore.xcframework; sourceTree = "<group>"; };
+		4D4700000000000000000070 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 		4D4700000000000000000009 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = mGliff.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D470000000000000000000A = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = mGliffTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		4D4700000000000000000005 /* mGliff */ = {isa = PBXFileSystemSynchronizedRootGroup; path = mGliff; sourceTree = "<group>"; };
@@ -25,6 +26,7 @@
 				4D4700000000000000000005 /* mGliff */,
 				4D4700000000000000000006 /* mGliffTests */,
 				4D4700000000000000000064 /* mGliffUITests */,
+				4D4700000000000000000070 /* Signing.xcconfig */,
 				4D4700000000000000000004 /* Generated */,
 				4D4700000000000000000003 /* Products */,
 			);
@@ -233,6 +235,7 @@
 /* Settings */
 		4D470000000000000000001A /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4D4700000000000000000070 /* Signing.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;
@@ -255,6 +258,7 @@
 		};
 		4D470000000000000000001B /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4D4700000000000000000070 /* Signing.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_STYLE = Automatic;

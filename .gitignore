@@ -9,3 +9,17 @@ xcuserdata/
 /android/**/build
 /android/app/src/main/jniLibs
 /android/app/src/main/java/uniffi
+/android/.android
+/android/.kotlin
+
+# Signing and store credentials never belong here.
+/ios/Local.xcconfig
+*.keystore
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+signing.properties
+google-services.json
+GoogleService-Info.plist
+.env*
